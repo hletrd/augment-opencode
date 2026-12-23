@@ -1,64 +1,33 @@
 # Augment Code for OpenCode
 
-Use Claude and GPT models **at zero cost** in [OpenCode](https://opencode.ai) through [Augment Code](https://augmentcode.com)'s infrastructure.
+Use Claude and GPT models in [OpenCode](https://opencode.ai) with your [Augment Code](https://augmentcode.com) account.
 
-## Quick Start
+## Quickstart with agents
 
-### 1. Install Auggie CLI
+```sh
+claude "Set up https://github.com/hletrd/augment-opencode by following its docs/agent-quickstart.md"
+```
+
+Codex and other coding agents take the same text.
+
+## Slowstart for humans
+
+You need git, Node.js 24 or newer, [OpenCode](https://opencode.ai) and an [Augment Code](https://augmentcode.com) account.
 
 ```bash
 npm install -g @augmentcode/auggie
-```
-
-### 2. Run the setup script
-
-```bash
+auggie login                # opens the browser, saves ~/.augment/session.json
 git clone https://github.com/hletrd/augment-opencode.git
 cd augment-opencode
 ./setup.sh
-```
-
-Or configure manually — add to `~/.config/opencode/opencode.json`:
-
-```json
-{
-  "plugin": ["opencode-augment-auth"],
-  "model": "augment/claude-opus-4-6"
-}
-```
-
-### 3. Authenticate in OpenCode
-
-```bash
-opencode auth login
-```
-
-You'll see two connection options:
-
-#### Option A: Auggie CLI Session _(recommended)_
-
-1. Run `auggie login` — this opens a browser to authenticate with Augment Code and saves credentials to `~/.augment/session.json`
-2. In OpenCode, select **"Auggie CLI Session (auggie login)"**
-3. The plugin auto-detects the session file — no further input needed
-
-#### Option B: API Key
-
-1. Run `auggie tokens print` to get your API token
-2. Run `auggie tokens print --api-url` to get the API URL
-3. In OpenCode, select **"API Key (from auggie tokens print)"**
-4. Enter the token and URL when prompted
-
-### 4. Use it
-
-```bash
 opencode
 ```
 
-That's it. The plugin handles everything automatically:
-- Registers the `augment` provider with all 8 models
-- Starts an embedded HTTP server on a random port (no conflicts between instances)
-- Routes requests through the Auggie SDK to Augment Code's API
-- Self-heals if the embedded server crashes
+`setup.sh` builds the plugin and adds its folder to `~/.config/opencode/opencode.json`, so keep the clone where it is. An existing config file is backed up first. The setup also adds an `augment` entry to `~/.local/share/opencode/auth.json`, which points to your `auggie` session.
+
+A new config uses `augment/claude-opus-4-6`. If you already had one, choose a model from the [list below](#available-models) in OpenCode.
+
+To use an API token instead of the session, run `opencode auth login`, choose **"API Key (from auggie tokens print)"** and enter the output of `auggie tokens print` and `auggie tokens print --api-url`.
 
 ## Available Models
 
@@ -66,10 +35,10 @@ Use `augment/<model-id>` in OpenCode (e.g., `augment/claude-opus-4-6`).
 
 | Model ID | Description | Context | Output |
 |----------|-------------|---------|--------|
-| `claude-opus-4-6` | Most capable Claude | 200K | 32K |
-| `claude-opus-4-5` | Previous Opus gen | 200K | 32K |
+| `claude-opus-4-6` | Default model | 200K | 32K |
+| `claude-opus-4-5` | Older Opus | 200K | 32K |
 | `claude-sonnet-4-5` | Balanced performance | 200K | 16K |
-| `claude-sonnet-4` | Previous Sonnet gen | 200K | 16K |
+| `claude-sonnet-4` | Older Sonnet | 200K | 16K |
 | `claude-haiku-4-5` | Fast, lightweight | 200K | 8K |
 | `gpt-5` | GPT-5 | 128K | 16K |
 | `gpt-5-1` | Strong reasoning | 128K | 16K |
@@ -105,10 +74,11 @@ If you want to use Augment Code models with **other OpenAI-compatible clients** 
 ```bash
 cd augment-opencode
 npm install
+npm run build
 npm start
 ```
 
-The server starts on `http://localhost:8765`.
+The server starts on `http://localhost:8765`; set `PORT` to use another port. It needs the session file from `auggie login`.
 
 ### API Endpoints
 
